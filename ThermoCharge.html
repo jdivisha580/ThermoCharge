@@ -1,0 +1,825 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThermoCharge · Numerical lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f5;color:#15333c;font:15px/1.5 system-ui}main{max-width:1170px;margin:auto;padding:28px 4%}header,nav,label,.row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}header{margin-bottom:26px}strong{font-size:22px;letter-spacing:-1px}strong span{color:#008074}button{font:inherit;font-weight:600;border:1px solid #ccdada;border-radius:9px;background:white;padding:9px 14px;color:inherit;cursor:pointer}button.active{background:#15333c;color:white}article{display:grid;grid-template-columns:280px 1fr;gap:18px}aside,section{background:white;border:1px solid #dde6e6;border-radius:18px;padding:21px;min-width:0}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-1.4px;margin:0}h2{font-size:18px;margin:0}p,small{color:#526b73}p{margin:5px 0 22px}input{width:100%;accent-color:#008074;margin:8px 0 15px}output{font-weight:650;color:#00746c}label,table,small{font-size:13px}aside h2{margin-bottom:18px}.stats{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap}.stats div{flex:1;background:#ebf6f3;padding:12px;border-radius:10px;min-width:105px}.stats b{display:block;font-size:22px}svg{width:100%;display:block}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:9px 3px;border-bottom:1px solid #e0e7e8}td:first-child,th:first-child{text-align:left}a{color:#00746c}footer{margin:18px 0}.row button{font-size:12px}#legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:10px 0} @media(max-width:760px){article{grid-template-columns:1fr}main{padding:16px}aside,section{padding:14px}td,th{font-size:11px}}
+</style>
+<main><header><strong>Thermo<span>Charge</span></strong><style>
+[hidden]{display:none!important}
+header{margin-bottom:18px}#pages{gap:4px;padding:4px;background:#e1eaea;border-radius:13px}
+#pages button{background:transparent;border:0;color:#486468;font-size:14px}
+#pages button.active{background:white;color:#00695f;box-shadow:0 2px 5px #15333c16}
+#home{border:0;padding:clamp(22px,5vw,64px);background:radial-gradient(ellipse at 100% 20%,#194953,transparent 65%),#0b2230;color:white;border-radius:24px}
+#home h1{font-size:clamp(33px,5vw,57px);max-width:740px;line-height:1.09;letter-spacing:-.045em;margin:18px 0}
+#home p{color:#c1d6dc;max-width:640px;font-size:16px}
+#home small{color:#b9d2da}
+#home .tag{color:#8ae7c5;font-size:12px;letter-spacing:2px;font-weight:700}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 16px}
+.choice{background:#ffffff09;padding:clamp(12px,2vw,24px);border:1px solid #ffffff23;border-radius:16px}
+.choice b{font-size:clamp(21px,3vw,32px);color:var(--accent)}
+.choice button{background:var(--accent);border:none;font-size:14px;margin-top:20px}
+.choice svg{margin:12px 0}
+#home #answer{margin:18px 0 0;color:#9ef3d4;font-weight:600}
+#lab{margin:0!important;padding:0!important;border:0!important}
+#lab summary{pointer-events:none;list-style:none}
+#workspace[data-page="sim"] #stats{margin-bottom:0;order:2}
+#workspace[data-page="sim"] section{display:flex;flex-direction:column}
+#workspace[data-page="heat"] #stats{display:none}
+#notes{font-size:13px}
+@media(max-width:760px){#pages{display:grid;grid-template-columns:1fr 1fr;width:100%}#pages button{padding:8px 4px}.pair{gap:8px}.choice button{padding:8px;font-size:12px}#workspace section{grid-row:1}#home{padding:18px}.choice small{display:block}}
+</style>
+<button id="present">▶ Present demo</button><nav id="pages" aria-label="Experiment pages"><button id="goHome">Start here</button><button id="goSim">3D simulation</button><button id="goTemp">Temperature</button><button id="goHeat">Heat integral</button><button id="goChem">Battery chemistry</button><button id="goTheory">Numerical methods</button></nav></header><style>
+#theory h1{line-height:1.2;margin-bottom:10px}
+#theory .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#theory h2{color:#00695f;margin-bottom:8px}
+#theory h3{font-size:16px;margin:0 0 4px}
+#theory p{margin:4px 0 12px}
+#theory .eq{background:#edf7f5;padding:9px 12px;border-radius:8px;font:17px/1.55 Georgia,serif;margin:8px 0 12px}
+#theory .method{border-top:1px solid #dce7e6;padding-top:12px;margin-top:14px}
+#theory .method small{float:right;color:#00695f}
+#theory footer{padding:16px 20px;background:#112e38;border-radius:14px;color:#ecf9f6}
+#theory footer p{color:#d4ece8;margin:4px 0}
+@media(max-width:760px){#theory .cols{grid-template-columns:1fr}}
+@media print{header{display:none}#theory .cols{grid-template-columns:1fr 1fr}#theory footer,#theory footer p{color:black}#theory *{font-size:10pt!important}#theory h1{font-size:16pt!important}main{padding:0}}
+</style>
+<style>
+#chem h1{line-height:1.12;margin-bottom:12px}
+#chem .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+#chem h2{color:#00746c}
+#chem p{margin:8px 0 14px}
+#chem .math{background:#edf7f5;padding:12px;border-radius:9px;font:18px/1.55 Georgia,serif}
+#chem .cell{background:#102d39;color:white;padding:18px;border-radius:16px}
+#chem .cell p{color:#d8eeef;margin:6px 0}
+#chem .flow{display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;text-align:center;gap:8px;margin:16px auto}
+#chem .flow b{padding:16px 4px;border-radius:10px;background:#ffc38a;color:#142f39}
+#chem .flow b:last-child{background:#91eacc}
+#chem .flow span{display:block;border-bottom:2px solid #91eacc;margin:6px 0;padding:4px;font-size:14px}
+#chem .flow span:first-child{border-color:#ffc38a}
+#chem section{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){#chem .grid{grid-template-columns:1fr}#chem .flow{font-size:12px}#chem .flow span{font-size:12px}}
+@media(min-width:761px){#pages{width:100%;display:grid;grid-template-columns:repeat(6,1fr)}#pages button{padding:9px 3px}}
+</style>
+<div id="chem" hidden>
+<h1>Why does a charging phone warm up?</h1>
+<p>Charging stores energy by moving lithium inside the battery. Some of the energy supplied by the charger also warms the phone. The temperature depends on how quickly that heat escapes.</p>
+<div class="cell" id="cellLab">
+<style>
+#cellLab button{background:#244854;color:#ebfaff;border:1px solid #49717b;font-size:14px}
+#cellLab button[aria-pressed=true]{background:#a1efd3;color:#0b3037}
+#cellLab canvas{width:100%;display:block;touch-action:pan-y;cursor:grab;border-radius:12px;background:radial-gradient(ellipse at 50% 55%,#1b4251,#081a27);margin:14px 0}
+#cellLab .row{gap:8px}
+#cellLab small{color:#b5d1dc}
+#cellLab .key{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}
+#cellLab .key b:first-child{color:#69f1ce}
+#cellLab .key b:last-child{color:#ffcf74}
+#cellLab input{width:95px;margin:0;vertical-align:middle}
+@media(max-width:600px){#chem #cellLab{padding:10px}#cellLab button{padding:7px;font-size:12px}}
+</style>
+<div class="row"><strong>Inside a lithium-ion cell</strong><div><button id="chargeMode" aria-pressed="true">Charging</button> <button id="dischargeMode" aria-pressed="false">Discharging</button></div></div>
+<div class="key"><b>● Li⁺ · through the electrolyte</b><b>● e⁻ · through the outer circuit</b></div>
+<canvas id="cellView" width="1600" height="860" tabindex="0" aria-label="3D cell. Drag or press left and right arrows to rotate. Lithium ions pass through the separator and electrons follow the external wire."></canvas>
+<div class="row"><button id="cellPause">Pause</button><label>Speed <input id="cellSpeed" type="range" min=".25" max="2" value="1" step=".25"><output id="cellRate">1×</output></label><button id="cellReset">Reset view</button></div>
+<small>Drag to rotate · Schematic motion, independent of the charging timer. Particle speeds and counts are illustrative.</small>
+<p id="pathSummary" aria-live="polite"></p>
+<p>The porous separator keeps the electrodes apart. Lithium ions can cross it through the electrolyte. Electrons travel around it through the wire. Lithium fitting between graphite layers is called <b>intercalation</b>.</p>
+</div>
+<div class="grid">
+<section><h2>1 · What changes chemically?</h2>
+<p>Take lithium cobalt oxide and graphite as an example. During charging, the positive electrode releases lithium ions and electrons.</p>
+<div class="math">LiCoO₂ → Li₁₋ₓCoO₂ + xLi⁺ + xe⁻</div>
+<p>Graphite takes them up at the negative electrode.</p>
+<div class="math">C₆ + xLi⁺ + xe⁻ → LiₓC₆</div>
+<p>Here x describes how much lithium moves per formula unit. These reactions explain energy storage. The simulation tracks overall charge and temperature without solving for x.</p></section>
+<section><h2>2 · How long does charging take?</h2>
+<p>Current tells us how quickly charge arrives. Divide the remaining charge by the current to estimate the time.</p>
+<div class="math">t<sub>min</sub> = 60 × B × (1 − s₀/100) / I<br>s(t) = s₀ + 100 I t / (60 B)</div>
+<p>B is capacity in ampere-hours, I is cell current in amperes and s₀ is the starting percentage. Here t is in minutes.</p>
+<p>A 5,000 mAh battery holds 5 Ah. At 20% it needs another 4 Ah. At 3 A that takes 80 minutes if the current stays constant.</p></section>
+<section><h2>3 · Where does the heat come from?</h2>
+<p>Moving charge through the cell encounters resistance. The model groups these losses into an effective resistance R and adds heat from the rest of the phone.</p>
+<div class="math">P = I²R + P<sub>extra</sub></div>
+<p>At 3 A and 0.07 Ω the battery produces 0.63 W of resistive heat. Add 0.50 W from phone use and the total is 1.13 W. One watt means one joule per second.</p>
+<p>Doubling current multiplies only the I²R term by four. The extra heat stays the same.</p></section>
+<section><h2>4 · Why does warming slow down?</h2>
+<p>A warmer phone loses heat faster to a cooler room. G measures how many watts escape for each degree of temperature difference.</p>
+<div class="math">q = G(T − T<sub>room</sub>)<br>C dT/ds = P − q</div>
+<p>Here s is time in seconds. C is the energy needed to warm the phone by one degree. When heating and cooling balance, temperature stops rising.</p>
+<p>At 30°C in a 25°C room with G = 0.14 W/K, the phone loses 0.70 W. Of the 1.13 W generated, 0.43 W remains to warm it. The Heat integral tab adds up the energy leaving the phone.</p></section>
+</div>
+<section><h2>What the model leaves out</h2>
+<p>These examples use the default settings. Real charging current usually falls near full charge. Resistance changes with temperature and charge level, and chemical reactions can also absorb or release heat. The model uses one temperature, fixed resistance and constant current. It cannot determine safe charging limits.</p>
+<small>Further reading · <a href="https://www.energy.gov/science/doe-explainsbatteries" target="_blank" rel="noopener">U.S. Department of Energy on batteries</a> · <a href="https://www.mdpi.com/1996-1073/16/1/264" target="_blank" rel="noopener">Heat generation in lithium-ion batteries</a></small></section>
+</div>
+<div id="theory" hidden>
+<h1>From battery temperature to total heat</h1>
+<p>An ordinary differential equation (ODE) gives the rate of temperature change. Each solver uses that rate to predict the next temperature. The integration rules add up heat flow over the entire charging cycle.</p>
+<style>
+#learnBox{margin:18px 0 28px;padding:18px;background:white;border:1px solid #cbdedb;border-radius:18px}
+#learnGrid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin:12px 0 0}
+#learnGraph{background:#0f3040;padding:18px;border-radius:12px;min-width:0}
+#learnGraph small{color:#c5e1ea;font-size:14px}
+#learnText,#learnGraph{display:flex;flex-direction:column;justify-content:center;gap:10px}
+#learnText .call{background:#e4f6ef;color:#095243;padding:12px;border-radius:10px;font-weight:600}
+.lessonBtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lessonBtns button,#deck .lessonBtns button{font-size:14px;padding:7px 11px}
+#learnBox button[aria-pressed=true],.lessonBtns .forward{background:#006b60;color:white}
+#learnGraph button[aria-pressed=true],#deck .dark .lessonBtns button[aria-pressed=true]{background:#a2efd3;color:#10343e}
+#learnGraph button[aria-pressed=false],#deck .dark .lessonBtns button[aria-pressed=false]{background:#244a5c;color:#e3f5fa;border:1px solid #567482}
+.lessonBtns button:disabled{opacity:.4}
+@media(max-width:760px){#learnGrid{grid-template-columns:1fr}#learnBox,#learnGraph{padding:10px}.lessonBtns button,#deck .lessonBtns button{font-size:12px;padding:7px}}
+</style>
+<div id="learnBox"><div class="row"><h2>See how each method works</h2><div class="lessonBtns"><button id="learnSlopes">Follow the slopes</button><button id="learnAreas">Build the area</button></div></div>
+<div id="learnGrid"><div id="learnGraph"></div><div id="learnText" aria-live="polite"></div></div></div>
+<div class="cols">
+<section>
+<h2>1 · Predict temperature</h2>
+<p>The phone stores the difference between heat generated and heat lost to the room. We treat the phone as one uniform temperature.</p>
+<div class="eq">P = I²R + P<sub>extra</sub><br>f(T) = dT/dt = 60[P − G(T − T<sub>room</sub>)] / C</div>
+<p>I is current (A), R is resistance (Ω), P is heating power (W), G is thermal conductance (W/K) and C is heat capacity (160 J/K). The factor 60 converts the rate to °C per minute. Start at T and advance h minutes.</p>
+<div class="method"><small>O(h)</small><h3>Euler</h3>
+<p>Use the current slope for the entire step. During warming, cooling grows as T rises, so the initial slope tends to overpredict the temperature increase.</p>
+<div class="eq">T<sub>next</sub> = T + h f(T)</div></div>
+<div class="method"><small>O(h²)</small><h3>Heun</h3>
+<p>Predict the endpoint with Euler. Average the starting slope and the slope at that prediction for one correction.</p>
+<div class="eq">T* = T + h f(T)<br>T<sub>next</sub> = T + h [f(T) + f(T*)] / 2</div></div>
+<div class="method"><small>O(h⁴)</small><h3>Runge–Kutta (RK4)</h3>
+<p>Estimate four slopes. The two midpoint evaluations each receive twice the weight of an endpoint.</p>
+<div class="eq">k₁ = f(T) &nbsp; · &nbsp; k₂ = f(T + h k₁/2)<br>k₃ = f(T + h k₂/2) &nbsp; · &nbsp; k₄ = f(T + h k₃)<br>T<sub>next</sub> = T + h (k₁ + 2k₂ + 2k₃ + k₄) / 6</div></div>
+</section>
+<section>
+<h2>2 · Integrate heat flow</h2>
+<p>Heat flow q is positive when the phone warms the room. Its signed area gives the net energy transferred in joules.</p>
+<div class="eq">q(t) = G[T(t) − T<sub>room</sub>]<br>Q = ∫₀ˢ q(t) dt &nbsp; · &nbsp; Δ = S/n</div>
+<p>S is the charge duration in seconds. Divide it into n equal intervals of width Δ. Each formula below covers one group of samples q₀, q₁, … . Move to the next group and add the areas, sharing endpoints.</p>
+<div class="method"><small>O(Δ²)</small><h3>Trapezoidal rule</h3>
+<p>Join two successive samples with a straight line. Multiply the average height by the interval width. Any positive interval count works.</p>
+<div class="eq">Area ≈ Δ (q₀ + q₁) / 2</div></div>
+<div class="method"><small>O(Δ⁴)</small><h3>Simpson’s 1/3 rule</h3>
+<p>Fit a parabola through three samples spanning two intervals. The midpoint gets four times the endpoint weight. Use an even n.</p>
+<div class="eq">Area ≈ Δ (q₀ + 4q₁ + q₂) / 3</div></div>
+<div class="method"><small>O(Δ⁴)</small><h3>Simpson’s 3/8 rule</h3>
+<p>Fit a cubic through four samples spanning three intervals. Use n divisible by three. Multiples of six let both Simpson rules use identical data.</p>
+<div class="eq">Area ≈ 3Δ (q₀ + 3q₁ + 3q₂ + q₃) / 8</div></div>
+</section></div>
+<footer><b>Try halving the step size</b>
+<p>For smooth curves and sufficiently small steps, first-, second- and fourth-order errors typically shrink by factors of 2, 4 and 16. Absolute error is the size of the difference between a numerical result and the exact value. Compare the maximum temperature errors at 2 and 1 minute, then compare heat errors at 12 and 24 intervals.</p>
+<p>For constant inputs, T∞ = T<sub>room</sub> + P/G and T(s) = T∞ + (T₀ − T∞) exp(−Gs/C), with s in seconds. The integration experiment samples this exact curve to isolate integration error. Check its result against Q = PS − C[T(S) − T₀].</p></footer>
+<small>Adapted for ThermoCharge from Steven C. Chapra, <a href="https://ndl.ethernet.edu.et/bitstream/123456789/89686/1/chapra-applied%20num%20methods%20with%20matlab%20for%20engineers%203ed.pdf#page=12" target="_blank" rel="noopener">Applied Numerical Methods with MATLAB for Engineers and Scientists, 3rd ed.</a>, Chapters 19 and 22. The phone model is illustrative.</small>
+</div>
+
+<section id="home">
+<div class="tag">THE FAST CHARGING CHALLENGE</div>
+<h1>Twice the current.<br>Twice the heat?</h1>
+<p>Two identical phones start at 20% charge and 25°C. One charges twice as fast. Which battery do you think finishes hotter?</p>
+<div class="pair">
+<div class="choice" style="--accent:#91eacc"><div class="row"><b>2 A</b><small>120 min</small></div><svg viewBox="0 0 260 75" aria-label="Charge rises from 20 to 100 percent in 120 minutes"><path d="M4 6H256M4 36H256M4 67H256" stroke="#ffffff22"/><path d="M4 67L256 6V67Z" fill="#91eacc20"/><path d="M4 67L256 6" stroke="#91eacc" stroke-width="3"/></svg><small>20% → 100%</small><button id="slow">Test 2 A →</button></div>
+<div class="choice" style="--accent:#ffc38a"><div class="row"><b>4 A</b><small>60 min</small></div><svg viewBox="0 0 260 75" aria-label="Charge rises from 20 to 100 percent in 60 minutes"><path d="M4 6H256M4 36H256M4 67H256" stroke="#ffffff22"/><path d="M4 67L130 6V67Z" fill="#ffc38a20"/><path d="M4 67L130 6" stroke="#ffc38a" stroke-width="3"/></svg><small>20% → 100%</small><button id="fast">Test 4 A →</button></div>
+</div>
+<small>Both trials use the same illustrative 5,000 mAh phone. Choosing a trial restores the default settings.</small>
+<div style="margin-top:20px"><button id="reveal" aria-expanded="false">Reveal both temperatures</button></div>
+<p id="answer" hidden></p>
+</section>
+<style>
+#home button{color:#102d39;font-weight:700}
+#home #reveal{background:#fff;border:2px solid #9ce4d1;color:#10323e}
+#home #reveal:hover{background:#d6fff1}
+#home .choice button{margin-left:8px}
+@media(max-width:760px){#deck .rail{flex-wrap:wrap}#deck .rail button{flex-basis:22%}}
+</style>
+<div id="workspace" hidden>
+
+<h1 id="heading"></h1><p id="intro"></p><style>
+.law{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;background:#fff;border:1px solid #d3e3df;border-left:4px solid #008074;border-radius:13px;padding:15px 20px;margin:-6px 0 18px}
+.law b{display:block;color:#00695f;font-size:13px;margin-bottom:4px}
+.law div{font:clamp(17px,1.7vw,21px)/1.5 Georgia,serif}
+.law small{display:block;font:13px/1.4 system-ui}
+@media(max-width:760px){.law{grid-template-columns:1fr}}
+</style>
+<div class="law" id="odeLaw" hidden>
+<div><b>Energy balance · Euler, Heun and RK4</b>dT/dt = (60/C) [I²R + P<sub>extra</sub> − G(T − T<sub>room</sub>)]<small>Time in minutes · Thermal capacitance C = 160 J/K</small></div>
+<div><b>With your settings</b><span id="odeLive"></span><small id="odeStart"></small></div></div>
+<div class="law" id="heatLaw" hidden>
+<div><b>Net heat transferred to the room</b>Q = ∫₀ˢ G[T(t) − T<sub>room</sub>] dt<small>S is the charging duration in seconds · Q in joules</small></div>
+<div><b>With your settings</b><span id="heatLive"></span><small id="heatEnd"></small></div></div>
+<article><aside><h2>Experiment settings</h2><div id="controls"></div><button id="reset">Reset settings</button></aside>
+<section><div class="stats" id="stats"></div><style>
+#sim{background:radial-gradient(ellipse at 27% 38%,#204754,#091e2b 67%);border-radius:16px;color:#fff;padding:18px;margin-bottom:24px;font-variant-numeric:tabular-nums}
+#stage{display:grid;grid-template-columns:55% 45%;align-items:center}
+#orbit{perspective:780px;height:286px;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none;position:relative}
+#orbit:before{content:"";position:absolute;width:90%;height:25%;bottom:0;background:radial-gradient(ellipse,#010e18 10%,transparent 67%)}
+#device{width:132px;height:250px;position:relative;transform-style:preserve-3d;transform:rotateX(12deg) rotateY(var(--spin,-27deg)) rotateZ(-9deg)}
+.layer,#glass{position:absolute;inset:0;border-radius:23px;background:linear-gradient(165deg,#86a0a8,#223847 25%,#8299a1 72%,#20323e)}
+#glass{border:5px solid #030d14;box-shadow:0 0 0 1px #94b3bd,0 0 40px var(--glow);background:radial-gradient(ellipse at 50% 45%,var(--glow),#071622 78%);display:flex;align-items:center;justify-content:center;flex-direction:column;transform:translateZ(1px)}
+#glass:before{content:"";width:37px;height:10px;border-radius:10px;background:#02090c;position:absolute;top:6px}
+#glass:after{content:"";width:46px;height:3px;border-radius:3px;background:#fff;position:absolute;bottom:7px}
+#ring{background:conic-gradient(var(--tone) var(--pct),#ffffff20 0);padding:5px;border-radius:50%;margin-bottom:12px}
+#ring b{display:grid;place-items:center;background:#0b202d;width:83px;height:83px;border-radius:50%;font-size:23px}
+#sim small{color:#adc6ce;font-size:12px}
+#simTemp{font-size:clamp(23px,4vw,36px);font-weight:600;color:var(--tone);letter-spacing:-1px}
+#meter{height:5px;background:linear-gradient(90deg,#55ceff,#4de4ba,#ffd264,#ff775d);border-radius:8px;position:relative;margin:12px 0 6px}
+#needle{position:absolute;width:3px;background:white;height:13px;top:-4px;box-shadow:0 0 4px black}
+#sim button{background:#aff6dd;color:#0c313d;border:0;font-size:13px;padding:8px 12px}
+#sim select{border:1px solid #55737d;border-radius:7px;background:#122f3c;color:white;padding:7px}
+#sim input{accent-color:#64e3bb;margin:10px 0}
+#rotate{font-size:11px;color:#b9d1da;text-align:center}
+#sim .row{gap:5px}
+#bolt{color:var(--tone);font-size:20px}
+#sim.running #bolt{animation:pulse 1s infinite alternate}
+@keyframes pulse{to{opacity:.4;transform:scale(.86)}}
+@media(max-width:500px){#sim{padding:10px}#device{scale:.8}#orbit{height:232px}#sim small{font-size:11px}}
+</style>
+<div id="sim">
+<div class="row"><b>Charging simulation</b><small>RK4 · Accelerated</small></div>
+<div id="stage">
+<div><div id="orbit" tabindex="0" aria-label="Rotate phone by dragging or pressing left and right arrows"><div id="device"><div id="glass"><div id="ring"><b id="percent"></b></div><b id="bolt">ϟ</b><small id="status"></small></div></div></div><div id="rotate">Drag to rotate</div></div>
+<div><small>Battery temperature</small><div id="simTemp"></div><div id="meter"><i id="needle"></i></div><div class="row"><small>15°C</small><small>60°C</small></div><br><small>Heat to room</small><div id="outflow"></div><br><small>Time remaining</small><div id="left"></div></div>
+</div>
+<input aria-label="Charging timeline" type="range" id="timeline" min="0" max="10000" value="0">
+<div class="row"><button id="play">▶ Play</button><small id="elapsed"></small><select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+</div>
+<div id="temperature"><div class="row"><h2>Temperature over time</h2><button id="download">Download CSV</button></div>
+<div id="legend"></div><svg viewBox="0 0 600 280" role="img" aria-label="Temperature in degrees Celsius against minutes" id="plot"></svg>
+<h2>Solver comparison</h2><table><thead><tr><th>Method</th><th>Final °C</th><th>Final error °C</th><th>Max error °C</th></tr></thead><tbody id="results"></tbody></table>
+<small>Absolute errors against the analytical solution at the computed time points. Increase the step to see the methods separate.</small></div><details id="lab" open style="margin-top:24px;border-top:1px solid #ccdada;padding-top:15px">
+<summary inert style="cursor:pointer;font-size:18px;font-weight:650">Area under the curve · Heat transfer</summary>
+<p>How much heat leaves the phone during charging? The shaded area under heat flow (W) versus time is energy (J). Below zero, the phone absorbs heat from the room.</p>
+<label for="intervals">Equal intervals <output id="count"></output></label>
+<input type="range" id="intervals" min="6" max="120" step="6" value="6">
+<svg id="areaGraph" viewBox="0 0 600 260" role="img" aria-label="Shaded heat flow curve with equally spaced samples"></svg>
+<table><thead><tr><th>Rule</th><th>Net heat (J)</th><th>Absolute error (J)</th></tr></thead><tbody id="energy"></tbody></table>
+<small>Dots mark samples from the analytical phone model, independent of the ODE step. Multiples of six work for both Simpson rules. Integration uses seconds. The reference equals generated heat minus the increase in stored thermal energy.</small>
+</details>
+<script>
+function drawArea(){
+ const p=Object.fromEntries([...document.querySelectorAll('#controls input')].map(i=>[i.id,+i.value]))
+ const n=+el('intervals').value
+ const {power,areas,minutes,exact}=heatArea(p,n)
+ el('count').textContent=n+' intervals · '+(minutes/n).toFixed(2)+' min each'
+ const fine=heatArea(p,360).power
+ const low=Math.min(0,...fine),high=Math.max(0,...fine)
+ const x=f=>65+510*f,y=w=>208-175*(w-low)/(high-low)
+ let graph=''
+ for(let i=0;i<=4;i++){
+ const v=low+(high-low)*i/4
+ graph+=`<path d="M65 ${y(v)}H575" stroke="#dde6e6"/><text x="58" y="${y(v)+5}" text-anchor="end">${v.toFixed(2)}</text><text x="${x(i/4)}" y="230" text-anchor="middle">${+(minutes*i/4).toFixed(1)}</text>`
+ }
+ el('areaGraph').innerHTML=`<g fill="#526b73" font-size="13"><text x="65" y="17">Heat flow (W)</text><text x="300" y="253">Minutes</text>${graph}</g>
+ <path d="M65 ${y(0)} ${fine.map((w,i)=>'L'+x(i/360)+' '+y(w)).join(' ')} L575 ${y(0)}Z" fill="#b9e8db" stroke="#00786d"/>
+ ${power.map((w,i)=>`<path d="M${x(i/n)} ${y(0)}V${y(w)}" stroke="#00786d" opacity=".35"/><circle cx="${x(i/n)}" cy="${y(w)}" r="3" fill="#173942"/>`).join('')}`
+ el('energy').innerHTML=['Trapezoidal','Simpson 1/3','Simpson 3/8','Analytical'].map((name,i)=>{
+ const value=[...areas,exact][i]
+ return `<tr><td>${name}</td><td>${value.toFixed(5)}</td><td>${Math.abs(value-exact).toPrecision(4)}</td></tr>`
+ }).join('')
+}
+document.getElementById('intervals').oninput=drawArea
+</script>
+</section></article>
+<footer id="notes"></footer></div></main><style>
+#present{background:#006d61;color:white;border:0;padding:10px 18px}
+#show{position:fixed;inset:0;z-index:20;background:#f2f6f5;overflow:auto;font-variant-numeric:tabular-nums}
+#deck{max-width:1180px;padding:clamp(15px,3vh,36px) 4%;margin:auto;display:flex;flex-direction:column;gap:16px;min-height:100%}
+#deck .rail{display:flex;gap:6px}
+#deck .rail button{flex:1;border:none;background:#dce8e6;color:#385660;font-size:14px;padding:9px 3px}
+#deck .rail .active{background:#133744;color:white}
+#deck h1{line-height:1.14;margin-bottom:7px}
+#deck p{font-size:17px;margin:0}
+#deck .board{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin:auto 0}
+#deck .dark{background:linear-gradient(130deg,#153e49,#071d2c);color:white;padding:clamp(14px,2vw,27px);border-radius:18px;display:flex;flex-direction:column;justify-content:center;gap:14px;min-width:0}
+#deck .dark small{color:#cde1e5;font-size:15px}
+#deck .dark button{background:#a1efd3;border:0;color:#10343e}
+#deck section{display:flex;flex-direction:column;justify-content:center;gap:12px}
+#deck .row button{font-size:15px}
+#deck .big{font-size:clamp(27px,3vw,40px);font-weight:650;letter-spacing:-1px}
+#deck .mathline{font:clamp(19px,2vw,25px)/1.5 Georgia,serif}
+#deck .box{border:1px solid #ffffff30;background:#ffffff08;padding:12px 16px;border-radius:12px}
+#deck .bar{height:9px;border-radius:10px;background:#fff2;margin-top:9px;overflow:hidden}
+#deck .bar i{display:block;height:100%;background:currentColor}
+#deck .navend{padding-top:12px;border-top:1px solid #ccdcda}
+#deck .call{background:#e6f5ef;padding:13px;border-radius:10px;color:#125845;font-weight:600}
+#deck td,#deck th{font-size:14px}
+#deck #advance{background:#007565;color:white}
+#deck button:disabled{opacity:.45}
+#deck input{margin:4px 0}
+@media(max-width:760px){#deck .board{grid-template-columns:1fr}#deck .rail button{font-size:11px}#deck p{font-size:15px}#deck .navend small{display:none}#deck{gap:12px}#deck .row button{font-size:13px}}
+</style>
+<div id="show" hidden role="dialog" aria-label="Guided ThermoCharge presentation" aria-modal="true">
+<div id="deck">
+<div class="row"><strong>Thermo<span>Charge</span></strong><div><button id="wide">Full screen</button> <button id="leave">Exit demo ×</button></div></div>
+<div class="rail" id="rail"></div>
+<div><h1 id="topic"></h1><p id="prompt"></p></div>
+<div class="board"><div id="visual" class="dark"></div><section id="explain"></section></div>
+<div class="row navend"><button id="back">← Back</button><small id="counter"></small><button id="advance">Next →</button></div>
+</div></div>
+
+<script>function solve(start, ambient, k, heat, duration, step) {
+  // Minutes, degrees Celsius. heat is a constant temperature rise rate.
+  const f = y => heat - k*(y-ambient)
+  let e=start, h=start, r=start, rows=[]
+  for(let t=0;;){
+    const exact=start+f(start)*(-Math.expm1(-k*t))/k
+    rows.push([t,e,h,r,exact])
+    if(t>=duration) return rows
+    const dt=Math.min(step,duration-t)
+    e+=dt*f(e)
+    const slope=f(h)
+    h+=dt*(slope+f(h+dt*slope))/2
+    const a=f(r), b=f(r+dt*a/2), c=f(r+dt*b/2), d=f(r+dt*c)
+    r+=dt*(a+2*b+2*c+d)/6
+    t+=dt
+  }
+}
+function phone({room,start,current,resistance,load,conductance,capacity,soc,step}){
+  const watts=current**2*resistance+load
+  const minutes=60*capacity/1000*(1-soc/100)/current
+  return {watts,minutes,rows:solve(start,room,60*conductance/160,60*watts/160,minutes,step)}
+}
+if(typeof module!=='undefined') module.exports={solve,phone}
+
+function integrate(y,h){
+  const n=y.length-1
+  if(n<6 || n%6) throw Error('Use a positive multiple of six intervals for all three rules')
+  let trap=0,third=0,eighth=0
+  for(let i=0;i<n;i++) trap+=h*(y[i]+y[i+1])/2
+  for(let i=0;i<n;i+=2) third+=h*(y[i]+4*y[i+1]+y[i+2])/3
+  for(let i=0;i<n;i+=3) eighth+=3*h*(y[i]+3*y[i+1]+3*y[i+2]+y[i+3])/8
+  return [trap,third,eighth]
+}
+function heatArea(p,n){
+  const {minutes,watts}=phone(p)
+  const seconds=minutes*60, tau=160/p.conductance
+  const initial=p.conductance*(p.start-p.room)
+  const power=Array.from({length:n+1},(_,i)=>watts+(initial-watts)*Math.exp(-seconds*i/n/tau))
+  const exact=watts*seconds-(initial-watts)*tau*Math.expm1(-seconds/tau)
+  return {power,exact,minutes,areas:integrate(power,seconds/n)}
+}
+if(typeof module!=='undefined') Object.assign(module.exports,{integrate,heatArea})
+</script><script>
+const el=id=>document.getElementById(id)
+const fields=[
+['current','Cell current','A',0.5,5,.1,3],['soc','Initial charge','%',0,95,5,20],['capacity','Capacity','mAh',2500,6500,250,5000],
+['room','Ambient','°C',15,40,1,25],['start','Initial temperature','°C',15,45,1,25],
+['resistance','Cell resistance','Ω',.02,.12,.01,.07],['load','Extra heat from phone','W',0,3,.1,.5],['conductance','Heat loss coefficient','W/K',.08,.25,.01,.14]]
+const names=['Euler','Heun','RK4','Analytical'], colors=['#bf530c','#7652bb','#00786d','#15333c']
+let rows
+function setup(){
+ el('heading').textContent='How warm will the battery get?'
+ el('intro').textContent='Explore the effect of charging current, phone use and cooling on battery temperature.'
+ el('controls').innerHTML=
+ [...fields,['step','Time step','min',.25,5,.25,2]].map(([id,title,unit,min,max,step,v])=>`<label for="${id}">${title}<output id="v${id}"></output></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" data-unit="${unit}">`).join('')
+ el('notes').innerHTML='<b>Illustrative phone model</b><p>Inputs are assumptions, not measured phone data. A single thermal mass of 160 J/K receives I²R plus extra heat and loses heat in proportion to the temperature difference from the room. Ideal constant current continues to 100% with no taper or thermal controls. This model cannot establish safe charging settings.</p>'
+ render()
+}
+function render(){drawArea();
+ let p={}
+ document.querySelectorAll('#controls input').forEach(i=>{p[i.id]=+i.value;el('v'+i.id).textContent=i.value+' '+i.dataset.unit})
+ let data=phone(p)
+ const pretty=v=>Number(v.toFixed(6))
+ el('odeLive').textContent='dT/dt = '+pretty(60*data.watts/160)+' − '+pretty(60*p.conductance/160)+'(T − '+p.room+')'
+ el('odeStart').textContent='T(0) = '+p.start+' °C · Duration '+pretty(data.minutes)+' min · Step '+p.step+' min'
+ el('heatLive').innerHTML='Q = ∫<sub>0</sub><sup>'+pretty(data.minutes*60)+'</sup> '+p.conductance+'[T(t) − '+p.room+'] dt'
+ el('heatEnd').textContent='S = '+pretty(data.minutes*60)+' s · Heat flow in watts'
+ rows=data.rows
+ const end=rows.at(-1)
+ el('stats').innerHTML=[['Duration',end[0].toFixed(1)+' min'],['Final RK4',end[3].toFixed(2)+' °C'],['Heat input',data.watts.toFixed(2)+' W']].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')
+ const vals=rows.flatMap(r=>r.slice(1)),lo=Math.floor(Math.min(...vals))-1,hi=Math.ceil(Math.max(...vals))+1
+ const x=t=>55+525*t/end[0],y=v=>230-205*(v-lo)/(hi-lo)
+ let svg=''
+ for(let i=0;i<=5;i++){
+ let v=lo+i*(hi-lo)/5,t=end[0]*i/5
+ svg+=`<path d="M55 ${y(v)}H580" stroke="#dde6e6"/><text x="47" y="${y(v)+5}" text-anchor="end">${v.toFixed(1)}°</text><text x="${x(t)}" y="252" text-anchor="middle">${+t.toFixed(1)}</text>`
+ }
+ el('plot').innerHTML='<g fill="#526b73" font-size="13">'+svg+'<text x="300" y="276">Minutes</text></g>'+[0,1,2,3].map(i=>`<polyline fill="none" stroke="${colors[i]}" stroke-width="${4-i*.8}" stroke-dasharray="${i===3?'6 5':'none'}" points="${rows.map(r=>x(r[0])+','+y(r[i+1])).join(' ')}"/>`).join('')
+ el('plot').insertAdjacentHTML('beforeend','<line id="cursor" y1="20" y2="230" stroke="#00786d" stroke-width="2" stroke-dasharray="3 3"/>')
+ paint()
+ el('legend').innerHTML=names.map((n,i)=>`<span style="color:${colors[i]}">● ${n}</span>`).join('')
+ const fmt=v=>v===0?'0':v.toPrecision(3)
+ el('results').innerHTML=names.map((n,i)=>{const errors=rows.map(r=>Math.abs(r[i+1]-r[4]));return `<tr><td>${n}</td><td>${end[i+1].toFixed(6)}</td><td>${fmt(errors.at(-1))}</td><td>${fmt(Math.max(...errors))}</td></tr>`}).join('')
+}
+el('controls').oninput=render
+el('reset').onclick=()=>{el('intervals').value=6;rotate(-27);stopAt(0);setup();page(el('workspace').dataset.page)}
+el('download').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob(['minutes,Euler_C,Heun_C,RK4_C,Analytical_C\n'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}))
+ a.download='phone.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+let progress=0,playing=false,lastTick=0,spin=-27,drag=null
+const sim=el('sim'),orbit=el('orbit')
+for(let z=13;z>=0;z--){
+ const layer=document.createElement('div')
+ layer.className='layer'
+ layer.style.transform='translateZ(-'+z+'px)'
+ el('device').insertBefore(layer,el('glass'))
+}
+function rotate(v){
+ spin=Math.max(-72,Math.min(72,v))
+ orbit.style.setProperty('--spin',spin+'deg')
+}
+orbit.onpointerdown=e=>{drag=e.clientX-spin/0.55;orbit.setPointerCapture(e.pointerId)}
+orbit.onpointermove=e=>{if(drag!==null)rotate((e.clientX-drag)*.55)}
+orbit.onlostpointercapture=()=>drag=null
+orbit.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();rotate(spin+(e.key==='ArrowLeft'?-6:6))}}
+function paint(){
+ const total=rows.at(-1)[0], t=progress*total
+ const i=Math.min(rows.length-2,Math.floor(t/+el('step').value)),a=rows[i],b=rows[i+1]
+ const temp=a[3]+(b[3]-a[3])*(t-a[0])/(b[0]-a[0])
+ const soc=+el('soc').value, pct=soc+(100-soc)*progress
+ const level=Math.min(1,Math.max(0,(temp-15)/45))
+ const hue=level<.33?198-150*level:148-(level-.33)*210
+ sim.style.setProperty('--tone','hsl('+hue+' 86% 69%)')
+ sim.style.setProperty('--glow','hsl('+hue+' 80% 57% / .38)')
+ sim.style.setProperty('--pct',pct+'%')
+ el('needle').style.left=level*100+'%'
+ el('simTemp').textContent=temp.toFixed(2)+' °C'
+ el('percent').textContent=Math.floor(pct)+'%'
+ el('status').textContent=progress===1?'Full charge':el('current').value+' A · '+(playing?'Charging':'Paused')
+ el('outflow').textContent=((temp-el('room').value)*el('conductance').value).toFixed(2)+' W'
+ el('left').textContent=(total-t).toFixed(1)+' min'
+ el('elapsed').textContent=t.toFixed(1)+' / '+total.toFixed(1)+' min'
+ el('timeline').value=Math.round(progress*10000)
+ el('play').textContent=playing?'Ⅱ Pause':progress===1?'↻ Replay':'▶ Play'
+ sim.classList.toggle('running',playing)
+ const marker=el('cursor')
+ if(marker)marker.setAttribute('x1',55+525*progress),marker.setAttribute('x2',55+525*progress)
+}
+let animation
+function tick(now){
+ progress=Math.min(1,progress+(now-lastTick)*el('speed').value/20000)
+ lastTick=now
+ playing=progress<1
+ paint()
+ if(playing)animation=requestAnimationFrame(tick)
+}
+function stopAt(value){
+ cancelAnimationFrame(animation)
+ playing=false;progress=value;paint()
+}
+el('play').onclick=()=>{
+ if(playing)return stopAt(progress)
+ if(progress===1)progress=0
+ lastTick=performance.now()
+ animation=requestAnimationFrame(tick)
+ playing=true;paint()
+}
+el('timeline').oninput=e=>stopAt(e.target.value/10000)
+
+setup()
+function createCell(){
+ const canvas=el('cellView')
+ const ctx=canvas.getContext?.('2d')
+ let angle=-.24,pitch=.19,phase=0,direction=1,visible=false,paused=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,frame,prev,dragPoint
+ function project(x,y,z){
+  const u=x*Math.cos(angle)+z*Math.sin(angle),v=z*Math.cos(angle)-x*Math.sin(angle)
+  const depth=v*Math.cos(pitch)-y*Math.sin(pitch),scale=1050/(1050-depth)
+  return [400+u*scale,217+(y*Math.cos(pitch)+v*Math.sin(pitch))*scale,scale]
+ }
+ function line(points,color,width,fill){
+  ctx.beginPath()
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y))
+  if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+ }
+ function label(x,y,str,color,size=17){
+  ctx.font='600 '+size+'px system-ui';ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(str,x,y)
+ }
+ function ball(p,r,c){
+  const [x,y,s]=p;r*=s
+  const g=ctx.createRadialGradient(x-r*.32,y-r*.38,0,x,y,r)
+  g.addColorStop(0,'white');g.addColorStop(.33,c);g.addColorStop(1,'#153746')
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()
+ }
+ function box(x,w,h,d,colors){
+  const point=(a,b,c)=>project(x+w*a,45+h*b,d*c)
+  const side=angle<0?1:-1
+  for(const [face,col] of [
+   [[point(side,-1,-1),point(side,1,-1),point(side,1,1),point(side,-1,1)],colors[1]],
+   [[point(-1,-1,-1),point(1,-1,-1),point(1,-1,1),point(-1,-1,1)],colors[2]],
+   [[point(-1,-1,1),point(1,-1,1),point(1,1,1),point(-1,1,1)],colors[0]]
+  ])line(face,'#c7f4ff55',1,col)
+ }
+ function draw(){
+  if(!ctx)return
+  ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,800,430)
+  ctx.lineJoin='round';ctx.lineCap='round'
+  const gold='#ffcb69',mint='#62f9cd'
+  const wire=[[-225,-40,0],[-225,-136,0],[225,-136,0],[225,-40,0]].map(p=>project(...p))
+  line(wire,'#071722',13);line(wire,'#a78c59',6);line(wire,gold,1)
+  for(let i=0;i<12;i++){
+   const t=((phase+i/12)%1)*642
+   ball(project(t<96?-225:t>546?225:t-321,t<96?-40-t:t>546?t-682:-136,0),7,gold)
+  }
+  const [cx,cy]=project(0,-136,0)
+  ctx.fillStyle='#ffdb91';ctx.fillRect(cx-78,cy-18,156,36)
+  label(cx,cy+6,direction>0?'Charger →':'← Phone load','#342708',18)
+  label(400,26,direction>0?'Electrons   →':'←   Electrons',gold,19)
+  box(0,173,83,68,['#3eaccc17','#6dd4ef21','#8adeff19'])
+  box(0,6,94,72,['#b5dbea99','#b5dbea60','#b5dbea99'])
+  for(let j=-3;j<=3;j++)for(let k=-2;k<=2;k++){
+   const [x,y]=project(0,45+j*24,k*28)
+   ctx.fillStyle='#aed6e58a';ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill()
+  }
+  box(-225,48,86,65,['#714b45','#995b48','#db8868'])
+  for(let j=-3;j<=3;j++)for(let i=-1;i<=1;i++)ball(project(-225+i*25,45+j*23,67),10,(j+i)%2?'#ffa476':'#da785d')
+  for(let j=-3;j<=3;j++){
+   const y=45+j*26
+   const pt=(x,z,h=0)=>project(x,y+h,z)
+   line([pt(177,-65),pt(273,-65),pt(273,65),pt(177,65)],'#a4baca',1,'#536e83')
+   line([pt(177,65),pt(273,65),pt(273,65,6),pt(177,65,6)],'#91b2c4',1,'#243b53')
+  }
+  const ions=Array.from({length:12},(_,i)=>project(-211+422*((phase+i*5/12)%1),45+(i%6-2.5)*26,((i*37)%111)-55)).sort((a,b)=>a[2]-b[2])
+  for(const p of ions){ball(p,11,mint);label(p[0],p[1]+4,'+','#064f43',14)}
+  label(400,147,direction>0?'Li⁺   →':'←   Li⁺',mint,21)
+  label(400,360,'Separator','#c1dce7',16)
+  const tip=project(0,139,72)
+  line([tip,[400,340]],'#a9d0de',1)
+  label(146,391,'+  Metal oxide','#ffb28f',20)
+  label(651,391,'−  Graphite','#d3e6ff',20)
+  label(400,412,direction>0?'Storing energy':'Powering the phone',mint,17)
+ }
+ function tick(now){
+  if(!visible||paused)return
+  if(prev!==undefined)phase=(phase+1+direction*Math.min(now-prev,80)*Number(el('cellSpeed').value)/4800)%1
+  prev=now;draw();frame=requestAnimationFrame(tick)
+ }
+ function sync(){
+  if(frame!==undefined)cancelAnimationFrame(frame)
+  prev=undefined
+  el('cellPause').textContent=paused?'Play':'Pause'
+  el('chargeMode').setAttribute('aria-pressed',String(direction===1))
+  el('dischargeMode').setAttribute('aria-pressed',String(direction===-1))
+  el('pathSummary').textContent=direction===1?'Charging · The charger moves electrons from the positive electrode to the negative electrode. Lithium ions move in the same overall direction inside the cell and enter the graphite.':'Discharging · Lithium leaves the graphite. Electrons power the phone on their way to the positive electrode. Lithium ions cross the electrolyte toward the metal oxide. Read the charging reactions below from right to left.'
+  if(visible&&ctx){draw();if(!paused)frame=requestAnimationFrame(tick)}
+ }
+ el('chargeMode').onclick=()=>{direction=1;sync()}
+ el('dischargeMode').onclick=()=>{direction=-1;sync()}
+ el('cellPause').onclick=()=>{paused=!paused;sync()}
+ el('cellSpeed').oninput=e=>{el('cellRate').textContent=e.target.value+'×'}
+ el('cellReset').onclick=()=>{angle=-.24;pitch=.19;draw()}
+ function turn(n){angle=Math.min(.61,Math.max(-.61,n));draw()}
+ canvas.onpointerdown=e=>{dragPoint=[e.clientX,e.clientY,angle,pitch];canvas.setPointerCapture(e.pointerId)}
+ canvas.onpointermove=e=>{if(dragPoint){pitch=Math.max(.04,Math.min(.28,dragPoint[3]+(e.clientY-dragPoint[1])*.003));turn(dragPoint[2]+(e.clientX-dragPoint[0])*.006)}}
+ canvas.onlostpointercapture=()=>dragPoint=null
+ canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(angle+(e.key==='ArrowLeft'?-.06:.06))}}
+ return flag=>{visible=flag;sync()}
+}
+const showCell=createCell()
+
+function page(key){
+ showCell(key==='chem')
+ if(playing && key!=='sim')stopAt(progress)
+ el('home').hidden=key!=='home'
+ el('chem').hidden=key!=='chem'
+ el('theory').hidden=key!=='theory'
+ el('workspace').hidden=key==='home'||key==='theory'||key==='chem'
+ el('odeLaw').hidden=key!=='temp'
+ el('heatLaw').hidden=key!=='heat'
+ el('workspace').dataset.page=key
+ el('sim').hidden=key!=='sim'
+ el('temperature').hidden=key!=='temp'
+ el('lab').hidden=key!=='heat'
+ el('lab').open=true
+ el('step').hidden=key==='heat'
+ el('vstep').parentElement.hidden=key==='heat'
+ const titles={sim:['Watch the phone charge','Press Play or drag the timeline. Change the current to see how the battery responds.'],temp:['How accurate is each solver?','Adjust the time step to compare Euler, Heun and RK4 against the analytical temperature.'],heat:['How much heat reaches the room?','Compare the trapezoidal rule with both Simpson rules using the same charging cycle.']}
+ if(titles[key]){el('heading').textContent=titles[key][0];el('intro').textContent=titles[key][1]}
+ for(const name of ['Home','Sim','Temp','Heat','Chem','Theory']){
+ const button=el('go'+name),active=name.toLowerCase()===key
+ button.className=active?'active':''
+ button.setAttribute('aria-pressed',String(active))
+ button.onclick=()=>page(name.toLowerCase())
+ }
+}
+function trial(current){
+ el('reset').onclick()
+ el('current').value=current
+ render()
+ page('sim')
+ el('play').onclick()
+}
+el('slow').onclick=()=>trial(2)
+el('fast').onclick=()=>trial(4)
+el('reveal').onclick=()=>{
+ const result=el('answer')
+ const final=current=>phone({...Object.fromEntries(fields.map(f=>[f[0],f[6]])),current,step:2}).rows.at(-1)[3].toFixed(2)
+ result.textContent='At 2 A the phone finishes at '+final(2)+' °C. At 4 A it reaches '+final(4)+' °C. Doubling current quadruples the resistive heating rate, but the faster charge lasts half as long. Cooling also changes as the phone warms.'
+ result.hidden=!result.hidden
+ el('reveal').textContent=result.hidden?'Reveal both temperatures':'Hide answer'
+ el('reveal').setAttribute('aria-expanded',String(!result.hidden))
+}
+page('home')
+
+</script><script>// A fixed 2 A example keeps comparisons independent of the lab controls.
+function graphLesson(left,right,prefix,areaMode=false,initialStep=10,exitLesson=null){
+ const id=s=>prefix+s, get=s=>document.getElementById(id(s))
+ const params={current:2,capacity:5000,soc:20,room:25,start:25,resistance:.07,load:.5,conductance:.14,step:2}
+ const mint='#8cface',orange='#ffbf78',purple='#d4baff',light='#c1d8e3'
+ let method=0,stage=0,h=initialStep
+ const btn=(s,text,active=false)=>`<button id="${id(s)}" aria-pressed="${active}">${text}</button>`
+ const dot=(x,y,c,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#092637" stroke-width="1.6"/>`
+ const path=(pts,c,w=2,dash='',fill='none')=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash}" fill="${fill}" stroke-linejoin="round"/>`
+ const label=(x,y,t,c=light,anchor='middle')=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="${anchor}" font-size="15">${t}</text>`
+ const x=f=>73+494*f
+ function axes(min,max,unit,end){
+  let g=label(10,18,unit,light,'start')
+  for(let i=0;i<=4;i++){
+   const y=246-i*51
+   g+=path([[73,y],[567,y]],'#41606e',1)+label(63,y+5,(min+(max-min)*i/4).toFixed(2),light,'end')
+  }
+  for(let i=0;i<=2;i++)g+=label(x(i/2),269,end*i/2+' min')
+  return g
+ }
+ function render(){
+  const methods=areaMode?['Trapezoid','Simpson 1/3','Simpson 3/8']:['Euler','Heun','RK4']
+  const switches=methods.map((m,i)=>btn('m'+i,m,i===method)).join('')
+  let g,legend,body,steps,answer,caption
+  if(!areaMode){
+   const f=T=>.2925-.0525*(T-25),a=f(25),b=f(25+h*a/2),c=f(25+h*b/2)
+   const mid1=25+h*a/2,mid2=25+h*b/2
+   const points=[[[0,25]],[[0,25],[1,25+h*a]],[[0,25],[.5,mid1],[.5,mid2],[1,25+h*c]]][method]
+   steps=points.length
+   const final=stage===steps
+   const end=solve(25,25,.0525,.2925,h,h)[1]
+   const value=end[method+1]
+   const ymax=25+Math.ceil(h*a*1.16*10)/10
+   const y=T=>246-204*(T-25)/(ymax-25)
+   const exact=t=>25+.78/.14*(1-Math.exp(-.0525*t))
+   g=axes(25,ymax,'Temperature (°C)',h)
+   g+=path(Array.from({length:101},(_,i)=>[x(i/100),y(exact(h*i/100))]),mint,3)
+   const tags=['k₁','k₂','k₃','k₄']
+   for(let j=0;j<Math.min(stage+1,steps);j++){
+    const [u,T]=points[j],slope=f(T),active=j===stage
+    if(j>0&&active)g+=path([[x(0),y(25)],[x(u),y(T)]],purple,2,'5 5')+path([[x(u),y(T)],[x(u),246]],light,1,'3 5')
+    const l=Math.max(0,u-.18),r=method===0?1:Math.min(1,u+.24)
+    const col=active?orange:'#93a7b4'
+    if(!final)g+=path([[x(l),y(T+h*(l-u)*slope)],[x(r),y(T+h*(r-u)*slope)]],col,active?4:1.6)
+    if(!final)g+=dot(x(u),y(T),col,active?6:4)
+   }
+   if(final){
+    g+=path([[x(0),y(25)],[x(1),y(value)]],orange,3,'9 5')+dot(x(0),y(25),orange)+dot(x(1),y(end[4]),mint,8)+dot(x(1),y(value),orange)
+    g+=label(553,y(value)-17,methods[method],orange,'end')
+   }else{
+    const [u,T]=points[stage]
+    g+=label(x(u)+(u===1?-12:12),y(T)-17,tags[stage],orange,u===1?'end':'start')
+   }
+   legend=final?'Orange dashed · numerical step':'Orange · slope at the highlighted point'
+   if(!final&&stage>0)legend+='   /   Purple · trial step'
+   const [u,T]=points[Math.min(stage,steps-1)]
+   caption='2 A example · f(T) = 0.2925 − 0.0525(T − 25)'
+   const hints=[
+    ['Start at 25°C. The slope tells us how fast the phone warms right now. Euler uses this one rate for the entire step.'],
+    ['Measure the starting rate. Use it to predict a temperature at the end of the step.','Measure the slope at Euler’s predicted endpoint. The phone is warmer there, so cooling has increased.'],
+    ['Measure the starting slope. Follow it for half a step to get a trial midpoint.','At the trial midpoint, measure a new slope. Use it from the original start to estimate the midpoint again.','Same time, different temperature. Measure this corrected midpoint slope and use it from the start for a full trial step.','Measure the slope at the trial endpoint. Now all four slopes are available.']
+   ]
+   const eq=method===0?'k₁':method===1?'(k₁ + k₂) / 2':'(k₁ + 2k₂ + 2k₃ + k₄) / 6'
+   const where=['25',method===1?'25 + h k₁':'25 + h k₁ / 2','25 + h k₂ / 2','25 + h k₃']
+   body=final?`<h2>Combine the slopes</h2><p>Use ${eq} as the average rate. Multiply by ${h} minutes and add the starting temperature.</p><div class="call">25 + ${h} × ${((value-25)/h).toFixed(8)}<br>≈ ${value.toFixed(7)} °C</div><small>Exact · ${end[4].toFixed(7)} °C<br>Absolute error · ${Math.abs(end[4]-value).toPrecision(3)} °C</small>`:
+    `<h2>${tags[stage]} · ${u===0?'Starting point':u===1?'Trial endpoint':'Trial midpoint'}</h2><p>${hints[method][stage]}</p><div class="call">At ${u*h} min, T = ${T.toFixed(5)} °C<br>${tags[stage]} = f(${where[stage]}) = ${f(T).toFixed(6)} °C/min</div><small>${stage?'The trial point can lie off the exact curve. Its slope comes from the equation.':'Steeper means faster warming. The green curve shows the exact solution for comparison.'}</small>`
+   answer=stage===steps?'Start over':stage===steps-1?'Show result →':'Next slope →'
+  }else{
+   const n=6,d=method+1,ref=heatArea(params,n),samples=ref.power,exact=heatArea(params,240).power
+   steps=n/d
+   const all=stage===steps
+   const y=v=>246-255*v
+   g=axes(0,.8,'Heat flow (W)',120)
+   let sum=0
+   for(let start=0;start<n;start+=d){
+    if(!all&&start!==stage*d)continue
+    const pts=[]
+    for(let j=0;j<=60;j++){
+     const u=j*d/60
+     let val=0
+     for(let k=0;k<=d;k++){
+      let term=samples[start+k]
+      for(let l=0;l<=d;l++)if(l!==k)term*=(u-l)/(k-l)
+      val+=term
+     }
+     pts.push([x((start+u)/n),y(val)])
+    }
+    g+=path([[x(start/n),246],...pts,[x((start+d)/n),246]],orange,2,'','#ffbd782b')
+    const weights=[[1,1],[1,4,1],[1,3,3,1]][method]
+    sum+=weights.reduce((v,w,i)=>v+w*samples[start+i],0)*1200*[.5,1/3,3/8][method]
+    if(!all)weights.forEach((w,i)=>g+=label(x((start+i)/n),y(samples[start+i])-13,'×'+w,orange))
+   }
+   g+=path(exact.map((v,i)=>[x(i/240),y(v)]),mint,2.5,'6 4')
+   samples.forEach((v,i)=>g+=dot(x(i/n),y(v),all||i>=stage*d&&i<=stage*d+d?orange:light))
+   legend='Orange · fitted area and sample weights'
+   caption='2 A example · 6 intervals × 1,200 seconds'
+   body=all?`<h2>Add all ${steps} panels</h2><p>Power in watts multiplied by time in seconds gives heat in joules.</p><div class="call">${methods[method]} · ${sum.toFixed(3)} J<br>Exact · ${ref.exact.toFixed(3)} J</div><small>Absolute error · ${Math.abs(sum-ref.exact).toFixed(3)} J</small>`:
+   `<h2>Panel ${stage+1} of ${steps} · ${stage*d*20}–${(stage+1)*d*20} min</h2><p>${['Join two points with a straight line. The average height times the width gives the trapezoid area.','Fit a parabola through three samples. The midpoint gets four times the weight of either endpoint.','Fit a cubic through four samples. Each interior sample gets three times the weight of an endpoint.'][method]}</p><div class="call">${['Δ(q₀ + q₁) / 2','Δ(q₀ + 4q₁ + q₂) / 3','3Δ(q₀ + 3q₁ + 3q₂ + q₃) / 8'][method]}<br>Panel area ≈ ${sum.toFixed(3)} J</div><small>Read q from left to right within the highlighted group. Δ is 1,200 seconds. Adjacent groups share an endpoint.</small>`
+   answer=all?'Start over':stage===steps-1?'Add areas →':'Next panel →'
+  }
+  left.innerHTML=`<div class="lessonBtns">${switches}</div><small>${caption}</small><svg viewBox="0 0 600 283" role="img" aria-label="${methods[method]} graphical walkthrough">${g}</svg><small><span style="color:${mint}">Green · exact</span> &nbsp; ${legend}</small>`+(areaMode?'':`<div class="lessonBtns"><small>Step size</small>${[2,5,10].map(v=>btn('h'+v,v+' min',v===h)).join('')}</div>`)
+  right.innerHTML=body+`<div class="lessonBtns"><button id="${id('prev')}" ${!stage?'disabled':''}>Back</button><button class="forward" id="${id('forward')}">${answer}</button></div>`+(exitLesson?btn('exit','Return to error comparison'):'')
+  const redraw=fn=>()=>{fn();render()}
+  methods.forEach((_,i)=>get('m'+i).onclick=redraw(()=>{method=i;stage=0}))
+  if(!areaMode)[2,5,10].forEach(v=>get('h'+v).onclick=redraw(()=>{h=v;stage=0}))
+  get('prev').onclick=redraw(()=>stage=Math.max(0,stage-1))
+  get('forward').onclick=redraw(()=>stage=(stage+1)%(steps+1))
+  if(exitLesson)get('exit').onclick=exitLesson
+ }
+ render()
+}
+
+function openLesson(area){
+ el('learnSlopes').setAttribute('aria-pressed',String(!area))
+ el('learnAreas').setAttribute('aria-pressed',String(area))
+ graphLesson(el('learnGraph'),el('learnText'),'learn',area)
+}
+el('learnSlopes').onclick=()=>openLesson(false)
+el('learnAreas').onclick=()=>openLesson(true)
+openLesson(false)
+</script><script>;(()=>{
+const root=el('show'), left=el('visual'),right=el('explain')
+const topics=['Charge race','Energy balance','First step','Convergence','Heat integral','Verdict']
+const titles=['Which phone finishes hotter?','Where does the heat go?','One equation, three predictions','What changes when we halve the step?','How much heat reaches the room?','Twice the current. What changed?']
+const prompts=['Both phones start at 20% and 25°C. Make a prediction, then run the two charging cycles on the same clock.','Follow the 2 A phone. Move the temperature slider to see why its warming slows down.','Start at 25°C. Choose a method and follow each slope. Try a 10-minute step to make the differences easier to see.','Compare the largest temperature error across the entire 120-minute charge.','Integrate heat flow over 7,200 seconds. Double the interval count to test the accuracy.','Both phones gained 4 Ah. Each temperature is measured when that phone finishes charging.']
+const base={current:2,capacity:5000,soc:20,room:25,start:25,resistance:.07,load:.5,conductance:.14,step:2}
+const phones=[2,4].map(current=>phone({...base,current}))
+const metrics=['Euler','Heun','RK4'],tone=['#ffc38a','#cbb7ff','#86f0ce']
+const num=x=>x<.0001?x.toExponential(2):Number(x.toPrecision(4))
+let slide=0,handle,clock=0,prev,running=false
+function stop(){if(handle!=null)cancelAnimationFrame(handle);handle=null;running=false}
+function race(){
+ left.innerHTML=phones.map((d,i)=>`<div class="box" style="color:${i?'#ffc38a':'#94f3ce'}"><div class="row"><b>${2+2*i} A</b><span id="soc${i}"></span></div><div class="big" id="reading${i}"></div><div class="bar"><i id="fill${i}"></i></div></div>`).join('')+'<input type="range" min="0" max="120" step=".1" value="0" id="raceTime" aria-label="Minutes elapsed"><div class="row"><button id="raceStart">Run race ▶</button><small id="raceClock"></small></div>'
+ right.innerHTML='<h2>Make your prediction</h2><p>At 4 A, the phone generates heat faster. At 2 A, it has more time to warm up and cool down.</p><div class="call" id="prediction">Which effect will dominate?</div><small>The display freezes each phone at full charge. The model assumes constant current and a 5,000 mAh battery.</small>'
+ function paintRace(){
+  phones.forEach(({rows,minutes},i)=>{
+   const t=Math.min(minutes,clock),k=Math.min(rows.length-2,Math.floor(t/2)),a=rows[k],b=rows[k+1]
+   const pct=20+80*t/minutes
+   el('reading'+i).textContent=(a[3]+(b[3]-a[3])*(t-a[0])/2).toFixed(2)+' °C'
+   el('soc'+i).textContent=t>=minutes?'Full at '+minutes+' min':Math.floor(pct)+'% charged'
+   el('fill'+i).style.width=pct+'%'
+  })
+  el('raceTime').value=clock
+  el('raceClock').textContent=Math.floor(clock)+' / 120 min'
+  el('raceStart').textContent=running?'Pause':clock>=120?'Replay ↻':clock?'Resume ▶':'Run race ▶'
+  el('prediction').textContent=clock>=120?'The 4 A phone finishes about 5.5°C hotter. Why?':clock>=60?'The 4 A phone is full. The 2 A phone keeps charging.':clock?'Watch the difference between the two warming rates.':'Which effect will dominate?'
+ }
+ function tick(now){clock=Math.min(120,clock+(now-prev)/100);prev=now;running=clock<120;paintRace();if(running)handle=requestAnimationFrame(tick)}
+ el('raceStart').onclick=()=>{if(running)stop();else{if(clock>=120)clock=0;prev=performance.now();running=true;handle=requestAnimationFrame(tick)}paintRace()}
+ el('raceTime').oninput=e=>{stop();clock=+e.target.value;paintRace()}
+ paintRace()
+}
+function balance(){
+ left.innerHTML='<small>Heat in − heat out = rate of energy storage</small><div class="mathline">C dT/dt = 60 [I²R + P<sub>extra</sub> − G(T − Tₐ)]</div><div id="powers"></div><label for="tempDial">Phone temperature <span id="dialText"></span></label><input type="range" id="tempDial" min="25" max="33" step=".1" value="25"><small>Room 25°C · C = 160 J/K · G = 0.14 W/K</small>'
+ right.innerHTML='<h2>From chemistry to an ODE</h2><p>During charging, lithium ions enter graphite. Internal resistance converts some electrical energy into heat.</p><div class="mathline">2² × 0.07 + 0.50 = 0.78 W</div><p>Multiply by 60 to use minutes, then divide by thermal capacitance.</p><div class="call">dT/dt = 0.2925 − 0.0525(T − 25)</div><p id="slope"></p>'
+ const change=t=>{
+ const q=.14*(t-25)
+ el('dialText').textContent=t.toFixed(1)+' °C'
+ el('powers').innerHTML=[.78,q].map((p,i)=>`<div style="color:${tone[i*2]};margin:12px 0">${i?'Heat to room':'Heat generated'} · ${p.toFixed(3)} W<div class="bar"><i style="width:${p/1.12*100}%"></i></div></div>`).join('')
+ el('slope').textContent=(q>.78?'Cooling':'Warming')+' at '+Math.abs(60*(.78-q)/160).toFixed(4)+' °C/min. At 30.57°C the rates balance.'
+ }
+ el('tempDial').oninput=e=>change(+e.target.value);change(25)
+}
+function firstStep(){
+ graphLesson(left,right,'talk',false,2)
+}
+function converge(){
+ const errors=h=>{const r=phone({...base,step:h}).rows;return metrics.map((_,i)=>Math.max(...r.map(a=>Math.abs(a[i+1]-a[4]))))}
+ function update(h){
+ const a=errors(h),b=errors(h/2)
+ left.innerHTML='<small>Maximum absolute error · °C</small>'+metrics.map((m,i)=>`<div style="color:${tone[i]}"><div class="row"><b>${m}</b><b>${(a[i]/b[i]).toFixed(2)}× smaller</b></div><div class="bar"><i style="width:100%"></i></div><div class="bar"><i style="width:${100*b[i]/a[i]}%"></i></div><small>${h} min · ${num(a[i])} → ${h/2} min · ${num(b[i])}</small></div>`).join('')+'<small>Each pair is scaled to its own starting error.</small>'
+ right.innerHTML='<h2>Estimate the order</h2><div class="mathline">p ≈ log₂ [E(h) / E(h/2)]</div><table><tr><th>Solver</th><th>Observed p</th><th>Theory</th></tr>'+metrics.map((m,i)=>'<tr><td>'+m+'</td><td>'+Math.log2(a[i]/b[i]).toFixed(2)+'</td><td>'+[1,2,4][i]+'</td></tr>').join('')+'</table><div class="call">Expected reductions are 2×, 4× and 16×. Each step costs 1, 2 or 4 slope evaluations.</div><button id="refine">'+(h===.5?'Reset to 2 min':'Halve again → '+h/4+' min')+'</button>'
+ el('refine').onclick=()=>update(h===.5?2:h/2)
+ }
+ update(2)
+}
+function area(){
+ function update(n){
+ const data=heatArea(base,n),fine=heatArea(base,240)
+ const x=i=>44+462*i/n,y=q=>212-224*q
+ left.innerHTML='<div class="mathline">Q = ∫<sub>0</sub><sup>7200</sup> 0.14[T(t) − 25] dt</div><svg viewBox="0 0 530 257" role="img" aria-label="Straight trapezoid edges compared with exact heat flow">'+data.power.slice(1).map((q,i)=>`<polygon points="${x(i)},212 ${x(i)},${y(data.power[i])} ${x(i+1)},${y(q)} ${x(i+1)},212" fill="#58dfbb40" stroke="#79e6c6"/>`).join('')+'<polyline fill="none" stroke="#ffbd77" stroke-width="3" points="'+fine.power.map((q,i)=>x(i*n/240)+','+y(q)).join(' ')+'"/><g fill="white" font-size="15"><text x="12" y="20">Heat flow (W)</text><text x="34" y="234">0</text><text x="216" y="241">Seconds</text><text x="472" y="234">7200</text></g></svg><small>Gold curve · analytical heat flow &nbsp; / &nbsp; Green · trapezoids</small><div class="row"><b>'+n+' intervals</b><button id="double">'+(n===24?'Reset to 6':'Double intervals')+'</button></div>'
+ right.innerHTML='<h2>Area means energy</h2><p>1 watt × 1 second = 1 joule</p><table><tr><th>Rule</th><th>Heat (J)</th><th>Error (J)</th></tr>'+['Trapezoid','Simpson 1/3','Simpson 3/8'].map((m,i)=>'<tr><td>'+m+'</td><td>'+data.areas[i].toFixed(2)+'</td><td>'+num(Math.abs(data.areas[i]-data.exact))+'</td></tr>').join('')+'</table><div class="call">Energy balance · '+data.exact.toFixed(2)+' J<br>Generated heat − stored heat</div><small>Exact temperature samples isolate integration error. Groups of two and three intervals both fit into six.</small>'
+ right.innerHTML+='<button id="panelLesson">Show how each rule fits the curve →</button>'
+ el('panelLesson').onclick=()=>graphLesson(left,right,'talk',true,2,()=>update(n))
+ el('double').onclick=()=>update(n===24?6:n*2)
+ }
+ update(6)
+}
+function verdict(){
+ left.innerHTML='<small>RK4 · 2-minute steps · 25°C room</small>'+phones.map((d,i)=>`<div class="box" style="color:${tone[i?0:2]}"><b>${2+2*i} A · ${d.minutes} min</b><div class="big">${d.rows.at(-1)[3].toFixed(2)} °C</div><small>${d.watts.toFixed(2)} W total heating power</small></div>`).join('')
+ right.innerHTML='<h2>Why the faster phone runs hotter</h2><p>Doubling the current quadruples resistive heating power. Charging lasts half as long, so resistive heat energy doubles.</p><div class="call">The 4 A phone finishes about 5.5°C hotter under these assumptions.</div><p>RK4 had the smallest temperature error at equal step size. Simpson’s 1/3 had the smallest area error in our trials.</p><small>Verified against an analytical solution. Actual phones may taper current and change resistance. The parameters are illustrative.</small>'
+}
+function go(n){
+ stop();slide=n;root.scrollTop=0
+ el('topic').textContent=titles[n];el('prompt').textContent=prompts[n]
+ el('counter').textContent=(n+1)+' / 6 · Use ← and → to navigate'
+ el('back').disabled=n===0;el('advance').textContent=n===5?'Return to lab':'Next →'
+ el('rail').innerHTML=topics.map((m,i)=>'<button id="part'+i+'" class="'+(i===n?'active':'')+'">'+m+'</button>').join('')
+ topics.forEach((_,i)=>el('part'+i).onclick=()=>go(i))
+ ;[race,balance,firstStep,converge,area,verdict][n]()
+}
+function leave(){
+ stop();root.hidden=true
+ if(document.fullscreenElement===root)document.exitFullscreen()
+ el('present').focus?.()
+}
+el('present').onclick=()=>{if(playing)stopAt(progress);showCell(false);clock=0;root.hidden=false;go(0);el('leave').focus?.()}
+el('leave').onclick=()=>{leave();showCell(!el('chem').hidden)}
+el('wide').hidden=!root.requestFullscreen
+el('wide').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen()}catch{el('wide').textContent='Use F11'}}
+el('back').onclick=()=>go(Math.max(0,slide-1))
+el('advance').onclick=()=>slide===5?el('leave').onclick():go(slide+1)
+root.onkeydown=e=>{if(e.key==='Escape')el('leave').onclick();if(e.target.type==='range')return;if(e.key==='ArrowLeft'&&slide>0)go(slide-1);if(e.key==='ArrowRight'&&slide<5)go(slide+1)}
+})()
+
+</script></html>
+
